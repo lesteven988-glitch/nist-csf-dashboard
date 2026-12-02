@@ -72,7 +72,10 @@ try:
 
     # Apply any edits made in the Live Editable Table so they flow through the whole dashboard.
     # Streamlit keeps the editor's changes in session_state as {row position: {column: new value}}.
-    EDITOR_KEY = "assessment_editor"
+    # The key carries a version number: "Undo All Edits" bumps it, which gives the table a fresh
+    # widget so it redraws from the original ratings (clearing session state alone leaves the old numbers on screen).
+    st.session_state.setdefault("editor_version", 0)
+    EDITOR_KEY = f"assessment_editor_{st.session_state.editor_version}"
     base_df = raw_df.copy()
     edited_rows = st.session_state.get(EDITOR_KEY, {}).get("edited_rows", {})
     for pos, changes in edited_rows.items():
@@ -199,6 +202,7 @@ try:
 
         def reset_edits():
             st.session_state.pop(EDITOR_KEY, None)
+            st.session_state.editor_version += 1
 
         edited_df = st.data_editor(
             raw_df,

@@ -1,4 +1,4 @@
-# Theme for the NIST CSF 2.0 dashboard (chapter navy + gold, matching the presentation deck)
+# Theme for the NIST CSF 2.0 dashboard (navy + gold, matching the presentation deck)
 [theme]
 base = "light"
 primaryColor = "#8C6D12"

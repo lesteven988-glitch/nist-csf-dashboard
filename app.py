@@ -1,4 +1,5 @@
 import html
+import os
 
 import altair as alt
 import pandas as pd
@@ -9,7 +10,7 @@ st.set_page_config(page_title="NIST CSF 2.0 Risk Dashboard", page_icon="🛡️"
 REQUIRED = ["Function", "Subcategory ID", "Subcategory Description", "Rating", "Evidence & Notes"]
 FUNCTION_ORDER = ["Govern", "Identify", "Protect", "Detect", "Respond", "Recover"]
 
-# Palette (matches the presentation deck): chapter navy + gold, risk colors only for risk
+# Palette (matches the presentation deck): navy + gold, risk colors only for risk
 NAVY, GOLD, INK, SLATE, MIST = "#14213D", "#C9A227", "#1B2333", "#5B6B85", "#EEF1F6"
 RED, AMBER, GREEN = "#C0392B", "#E0A526", "#3A8F5C"
 BANDS = [  # (upper bound, name, strong color, tint) from the project's heatmap thresholds
@@ -121,7 +122,8 @@ def read_org_name(source):
 
 
 @st.cache_data
-def load_default_data():
+def load_default_data(file_version):
+    # file_version (the file's modified time) makes the cache refresh whenever a new workbook is committed
     return pd.read_excel("nist_assessment.xlsx", sheet_name="Assessment"), read_org_name("nist_assessment.xlsx")
 
 
@@ -139,7 +141,7 @@ try:
         uploaded_file.seek(0)
         org_name = read_org_name(uploaded_file)
     else:
-        raw_in, org_name = load_default_data()
+        raw_in, org_name = load_default_data(os.path.getmtime("nist_assessment.xlsx"))
 
     missing = [c for c in ["Function", "Subcategory ID", "Subcategory Description"] if c not in raw_in.columns]
     if missing:
@@ -197,7 +199,7 @@ try:
 
     # ---------------------------------------------------------------- Header
     st.markdown(
-        f"""<div class="ak-head"><h1>{esc(org_name or "Student organization")}</h1>
+        f"""<div class="ak-head"><h1>{esc(org_name or "Student Org")}</h1>
 <p>NIST CSF 2.0 risk and governance assessment of {len(raw_df)} controls across all six functions</p></div>""",
         unsafe_allow_html=True,
     )
